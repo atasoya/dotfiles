@@ -7,56 +7,80 @@
     },
     "padding": { "top": 1 },
   },
-  "display": {
-    "separator": "- ",
+      "display": {
+        "separator": " -> "
+    },
+    "modules": [
+        "title",
+        "separator",
+        {
+            "type": "os",
+            "key": " OS",
+            "keyColor": "yellow",
+            "format": "{2}"
+        },
+        {
+            "type": "kernel",
+            "key": "├",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "packages",
+            "key": "├󰏖",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "shell",
+            "key": "└",
+            "keyColor": "yellow"
+        },
+        "break",
 
-    "size": {
-      "maxPrefix": "MB",
-      "ndigits": 0,
-    },
-  },
-  "modules": [
-    "break",
-    "break",
-    "break",
-    {
-      "type": "os",
-      "key": " OS  ",
-      "keyColor": "red",
-    },
-    {
-      "type": "kernel",
-      "key": " VER ",
-      "keyColor": "green",
-    },
-    {
-      "type": "uptime",
-      "key": "󰇄 UP  ",
-      "keyColor": "yellow",
-    },
-    {
-      "type": "packages",
-      "key": "󰏗 PKG ",
-      "keyColor": "blue",
-    },
-    {
-      "type": "cpu",
-      "key": " CPU ",
-      "keyColor": "magenta",
-    },
-    {
-      "type": "gpu",
-      "key": "󰡀 GPU ",
-    },
-    {
-      "type": "memory",
-      "key": "󰍛 MEM ",
-      "keyColor": "white",
-      "format": "{/1}{-}{/}{/2}{-}{/}{} / {}",
-    },
-    {
-      "type": "colors",
-      "symbol": "circle",
-    },
-  ],
+        {
+            "type": "wm",
+            "key": " DE/WM",
+            "keyColor": "blue"
+        },
+        
+        {
+            "type": "terminal",
+            "key": "├",
+            "keyColor": "blue"
+        },
+        "break",
+        {
+            "type": "host",
+            "key": "󰌢 PC",
+            "keyColor": "green"
+        },
+        {
+            "type": "cpu",
+            "key": "├󰻠",
+            "keyColor": "green"
+        },
+        {
+            "type": "gpu",
+            "key": "├󰍛",
+            "keyColor": "green"
+        },
+        {
+            "type": "memory",
+            "key": "├󰑭",
+            "keyColor": "green"
+        },
+        {
+            "type": "uptime",
+            "key": "└󰅐",
+            "keyColor": "green"
+        },
+
+        "break",
+        {
+            "type": "sound",
+            "key": " SOUND",
+            "keyColor": "cyan"
+        },
+        "break",
+        "colors"
+    ]
 }

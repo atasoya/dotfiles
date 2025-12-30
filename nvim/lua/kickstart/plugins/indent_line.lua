@@ -4,6 +4,18 @@ return {
     -- Enable `lukas-reineke/indent-blankline.nvim`
     -- See `:help ibl`
     main = 'ibl',
-    opts = {},
+    -- Only enable for Ruby files
+    ft = { 'ruby', 'eruby' },
+    opts = {
+      -- Enable indent guides for Ruby files
+      indent = {
+        char = '│', -- Character to use for indent guide
+        tab_char = '│',
+      },
+      -- Disable scope indicators - just use color differences
+      scope = {
+        enabled = false,
+      },
+    },
   },
 }

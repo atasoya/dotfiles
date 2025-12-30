@@ -5,4 +5,5 @@
 return {
   require 'custom.plugins.lazygit',
   require 'custom.plugins.harpoon',
+  require 'custom.plugins.markdown-preview',
 }

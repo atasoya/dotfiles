@@ -179,7 +179,7 @@ keybinds clear-defaults=true {
         bind "Ctrl p" { SwitchToMode "pane"; }
     }
     shared_except "locked" "resize" {
-        bind "Ctrl n" { SwitchToMode "resize"; }
+        bind "Ctrl ü" { SwitchToMode "resize"; }
     }
     shared_except "normal" "locked" "entersearch" {
         bind "enter" { SwitchToMode "normal"; }
@@ -279,8 +279,8 @@ web_client {
 theme "tokyo-night"
 
 
-pane_frames false
-simplified_ui true
+pane_frames true
+simplified_ui false
 advanced_mouse_actions false
 
 
@@ -303,7 +303,7 @@ advanced_mouse_actions false
 // Choose the path to the default shell that zellij will use for opening new panes
 // Default: $SHELL
 //
-// default_shell "fish"
+default_shell "fish"
 
 // Choose the path to override cwd that zellij will use for opening new panes
 //

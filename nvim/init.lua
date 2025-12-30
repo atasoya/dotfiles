@@ -1,4 +1,5 @@
 --[[
+--
 
 =====================================================================
 ==================== READ THIS BEFORE CONTINUING ====================
@@ -167,10 +168,10 @@ vim.o.scrolloff = 10
 vim.o.confirm = true
 
 -- Configure tab display and behavior
-vim.o.tabstop = 2       -- Number of spaces that a <Tab> in the file counts for
-vim.o.shiftwidth = 2    -- Number of spaces to use for each step of (auto)indent
-vim.o.expandtab = true  -- Use spaces instead of tabs
-vim.o.softtabstop = 2   -- Number of spaces that a <Tab> counts for while editing
+vim.o.tabstop = 2 -- Number of spaces that a <Tab> in the file counts for
+vim.o.shiftwidth = 2 -- Number of spaces to use for each step of (auto)indent
+vim.o.expandtab = true -- Use spaces instead of tabs
+vim.o.softtabstop = 2 -- Number of spaces that a <Tab> counts for while editing
 
 -- [[ Basic Keymaps ]]
 --  See `:help vim.keymap.set()`
@@ -667,6 +668,12 @@ require('lazy').setup({
       --  So, we create new capabilities with blink.cmp, and then broadcast that to the servers.
       local capabilities = require('blink.cmp').get_lsp_capabilities()
 
+      vim.lsp.config['tailwindcss'] = {
+        capabilities = capabilities,
+      }
+
+      vim.lsp.enable 'tailwindcss'
+
       -- Enable the following language servers
       --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
       --
@@ -676,11 +683,15 @@ require('lazy').setup({
       --  - capabilities (table): Override fields in capabilities. Can be used to disable certain LSP features.
       --  - settings (table): Override the default settings passed when initializing the server.
       --        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
+      --
+
       local servers = {
-        -- clangd = {},
+        svelte = {},
+        clangd = {},
         gopls = {},
-        -- pyright = {},
-        -- rust_analyzer = {},
+        pyright = {},
+        rust_analyzer = {},
+        ruby_lsp = {}, -- Ruby LSP with built-in Rubocop support
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -688,6 +699,7 @@ require('lazy').setup({
         --
         -- But for many setups, the LSP (`ts_ls`) will work just fine
         ts_ls = {
+          filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
           settings = {
             typescript = {
               format = {
@@ -729,11 +741,15 @@ require('lazy').setup({
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        'rubocop', -- Ruby linter and formatter
+        'erb-formatter', -- ERB formatter
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
-        ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
+        ensure_installed = {
+          'tailwindcss',
+        }, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
         automatic_installation = false,
         handlers = {
           function(server_name)
@@ -764,12 +780,13 @@ require('lazy').setup({
       },
     },
     opts = {
-      notify_on_error = false,
+      notify_on_error = true,
       format_on_save = function(bufnr)
         -- Disable "format_on_save lsp_fallback" for languages that don't
         -- have a well standardized coding style. You can add additional
         -- languages here or re-enable it for the disabled ones.
-        local disable_filetypes = { c = true, cpp = true }
+        -- Ruby/ERB disabled because rubocop is slow
+        local disable_filetypes = { c = true, cpp = true, ruby = true, eruby = true }
         if disable_filetypes[vim.bo[bufnr].filetype] then
           return nil
         else
@@ -786,7 +803,37 @@ require('lazy').setup({
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
         javascript = { 'prettierd', 'prettier', stop_after_first = true },
+        json = { 'prettierd', 'prettier', stop_after_first = true },
+        jsonc = { 'prettierd', 'prettier', stop_after_first = true },
         go = { 'gofmt' },
+        ruby = { 'indent_ruby', 'rubocop' }, -- Indent first, then rubocop for style
+        eruby = { 'erb_format' },
+      },
+      formatters = {
+        indent_ruby = {
+          -- Custom formatter that fixes indentation using vim's built-in indent
+          format = function(bufnr)
+            -- Save current state
+            local cursor = vim.api.nvim_win_get_cursor(0)
+            local current_buf = vim.api.nvim_get_current_buf()
+            
+            -- Use vim's indent functionality on the current buffer
+            -- This will re-indent based on Ruby's indentexpr
+            vim.cmd('normal! mzgg=G`z')
+            
+            -- Get the newly indented content
+            local formatted_lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+            
+            -- Restore cursor
+            vim.api.nvim_win_set_cursor(0, cursor)
+            
+            return formatted_lines
+          end,
+        },
+        rubocop = {
+          command = vim.fn.expand '~/.local/share/mise/shims/bundle',
+          args = { 'exec', 'rubocop', '--autocorrect', '--format', 'quiet', '--stderr', '--stdin', '$FILENAME' },
+        },
       },
     },
   },
@@ -820,7 +867,11 @@ require('lazy').setup({
           --   end,
           -- },
         },
-        opts = {},
+        config = function()
+          local ls = require 'luasnip'
+          -- Load custom snippets
+          ls.add_snippets('go', require 'snippets.go')
+        end,
       },
       'folke/lazydev.nvim',
     },
@@ -957,8 +1008,21 @@ require('lazy').setup({
     build = ':TSUpdate',
     main = 'nvim-treesitter.configs', -- Sets main module to use for opts
     -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
+    --
     opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
+      ensure_installed = {
+        'bash',
+        'c',
+        'diff',
+        'html',
+        'lua',
+        'luadoc',
+        'markdown',
+        'markdown_inline',
+        'query',
+        'vim',
+        'vimdoc',
+      },
       -- Autoinstall languages that are not installed
       auto_install = true,
       highlight = {
@@ -988,7 +1052,7 @@ require('lazy').setup({
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
   -- require 'kickstart.plugins.debug',
-  -- require 'kickstart.plugins.indent_line',
+  require 'kickstart.plugins.indent_line',
   -- require 'kickstart.plugins.lint',
   require 'kickstart.plugins.autopairs',
   require 'kickstart.plugins.neo-tree',
