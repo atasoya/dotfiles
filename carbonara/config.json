@@ -1,0 +1,10 @@
+{
+  "rss_feeds": [
+    "https://ziglang.org/news/index.xml",
+    "https://openai.com/news/rss.xml",
+    "https://matklad.github.io/feed.xml",
+    "https://developer.apple.com/news/rss/news.rss",
+    "https://annas-archive.gl/blog/rss.xml",
+    "https://www.lucasfcosta.com/feed.xml"
+  ]
+}

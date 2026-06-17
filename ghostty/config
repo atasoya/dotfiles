@@ -53,4 +53,4 @@ theme = TokyoNight
 custom-shader = shaders/cursor_warp.glsl
 custom-shader = shaders/ripple_cursor.glsl
 # custom-shader = shaders/cursor_tail.glsl
-
+background-opacity = 0.85
