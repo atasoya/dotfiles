@@ -7,4 +7,5 @@ return {
   require 'custom.plugins.harpoon',
   require 'custom.plugins.markdown-preview',
   require 'custom.plugins.chess-tui',
+  require 'custom.plugins.ui',
 }
