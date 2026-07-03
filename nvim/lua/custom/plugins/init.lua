@@ -6,6 +6,7 @@ return {
   require 'custom.plugins.lazygit',
   require 'custom.plugins.harpoon',
   require 'custom.plugins.markdown-preview',
+  require 'custom.plugins.jupyter',
   require 'custom.plugins.chess-tui',
   require 'custom.plugins.ui',
 }

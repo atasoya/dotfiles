@@ -50,7 +50,9 @@ font-family = Fira
 
 theme = TokyoNight
 
-custom-shader = shaders/cursor_warp.glsl
-custom-shader = shaders/ripple_cursor.glsl
+# Cursor shaders are fun, but they add per-frame GPU work and can make terminal
+# input feel laggy. Re-enable these when you want visuals over latency.
+# custom-shader = shaders/cursor_warp.glsl
+# custom-shader = shaders/ripple_cursor.glsl
 # custom-shader = shaders/cursor_tail.glsl
-background-opacity = 0.85
+background-opacity = 1.0

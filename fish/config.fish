@@ -8,7 +8,7 @@ starship init fish | source
 fastfetch
 set -gx EDITOR nvim
 bind \ce edit_command_buffer
-set -gx PATH /Users/atasoyata/.local/share/nvm/v22.21.0/bin /Users/atasoyata/go/bin $PATH
+set -gx PATH /Users/atasoyata/.local/share/nvim-python/bin /Users/atasoyata/.local/share/nvm/v22.21.0/bin /Users/atasoyata/go/bin $PATH
 set -gx NODE_ENV development
 ~/.local/bin/mise activate fish | source
 

@@ -280,8 +280,8 @@ web_client {
 theme "tokyo-night"
 
 
-pane_frames true
-simplified_ui false
+pane_frames false
+simplified_ui true
 advanced_mouse_actions false
 
 
@@ -313,7 +313,7 @@ default_shell "fish"
 // The name of the default layout to load on startup
 // Default: "default"
 //
-// default_layout "compact"
+default_layout "compact"
 
 // The folder in which Zellij will look for layouts
 // (Requires restart)
@@ -453,7 +453,7 @@ default_shell "fish"
 // (Requires restart)
 // Default: false
 //
-// disable_session_metadata false
+disable_session_metadata true
 
 // Enable or disable support for the enhanced Kitty Keyboard Protocol (the host terminal must also support it)
 // (Requires restart)
