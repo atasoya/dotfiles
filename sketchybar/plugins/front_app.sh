@@ -103,6 +103,6 @@ esac
 # Update the front_app item with just the app name
 sketchybar --set "$NAME" icon.drawing=off \
                         label="$APP_NAME" \
-                        label.color=$WHITE \
+                        label.color=$TEXT \
                         label.font="Fira Sans:Medium:12.0" \
                         label.y_offset=0

@@ -121,19 +121,21 @@ alt-shift-space = ['layout floating tiling', 'mode main']
     # alt-minus = 'resize smart -50'
     alt-equal = 'resize smart +50'
 
-    # Workspace switches (alt + shift + number) - limited to 5 spaces
+    # Workspace switches (alt + shift + number) - 6 = AI (c)
     alt-shift-1 = 'workspace 1'
     alt-shift-2 = 'workspace 2'
     alt-shift-3 = 'workspace 3'
     alt-shift-4 = 'workspace 4'
     alt-shift-5 = 'workspace 5'
+    alt-shift-c = 'workspace 6'
 
-    # Move window to workspace (cmd + alt + shift + number) - limited to 5 spaces
+    # Move window to workspace (cmd + alt + shift + number) - 6 = AI (c)
     cmd-alt-shift-1 = 'move-node-to-workspace 1'
     cmd-alt-shift-2 = 'move-node-to-workspace 2'
     cmd-alt-shift-3 = 'move-node-to-workspace 3'
     cmd-alt-shift-4 = 'move-node-to-workspace 4'
     cmd-alt-shift-5 = 'move-node-to-workspace 5'
+    cmd-alt-shift-c = 'move-node-to-workspace 6'
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#workspace-back-and-forth
     alt-tab = 'workspace-back-and-forth'

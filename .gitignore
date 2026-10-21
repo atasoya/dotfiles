@@ -27,3 +27,6 @@ id_ed25519*
 /opencode/package.json
 /opencode/package-lock.json
 /opencode/bun.lock
+
+# MISC
+.omo/

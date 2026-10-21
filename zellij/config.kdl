@@ -277,7 +277,7 @@ web_client {
     font "monospace"
 }
 
-theme "tokyo-night"
+theme "gruvbox-dark"
 
 
 pane_frames false

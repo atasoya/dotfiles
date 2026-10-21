@@ -48,10 +48,10 @@ font-family = Fira
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
 
-theme = TokyoNight
+theme = Gruvbox Dark
 
-# Cursor shaders are fun, but they add per-frame GPU work and can make terminal
-# input feel laggy. Re-enable these when you want visuals over latency.
+# Cursor shaders are enabled in the macOS Application Support config because
+# that is the config Ghostty generated and loads for this install.
 # custom-shader = shaders/cursor_warp.glsl
 # custom-shader = shaders/ripple_cursor.glsl
 # custom-shader = shaders/cursor_tail.glsl

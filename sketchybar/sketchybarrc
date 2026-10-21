@@ -57,7 +57,7 @@ sketchybar --default "${default[@]}"
 sketchybar --add item apple.logo left \
            --set apple.logo icon=$APPLE \
                            icon.font="SF Pro:Black:16.0" \
-                           icon.color=0xffffffff \
+                            icon.color=$LIGHT_GREY \
                            icon.padding_left=12 \
                            icon.padding_right=8 \
                            padding_left=0 \
@@ -73,7 +73,7 @@ source "$CONFIG_DIR/items/spaces.sh"
 sketchybar --add item divider left \
            --set divider icon="󰇙" \
                         icon.font="Hack Nerd Font Mono:Regular:16.0" \
-                        icon.color=0x40ffffff \
+                         icon.color=$OVERLAY0 \
                         icon.padding_left=8 \
                         icon.padding_right=8 \
                         label.drawing=off \
@@ -83,7 +83,7 @@ sketchybar --add item divider left \
 sketchybar --add item front_app left \
            --set front_app icon.drawing=off \
                           label.font="SF Pro:Medium:12.0" \
-                          label.color=0x99ffffff \
+                           label.color=$TEXT \
                           label.padding_left=4 \
                           label.padding_right=8 \
                           background.drawing=off \
@@ -115,54 +115,16 @@ sketchybar --add item clock right \
                        click_script="$PLUGIN_DIR/clock_click.sh"
 
 
-## Removed: CPU Usage (minimal setup)
-# sketchybar --add item cpu right \
-#            --set cpu icon.font="SF Pro:Semibold:15.0" \
-#                      icon.color=$ACCENT_PRIMARY \
-#                      icon.padding_left=8 \
-#                      icon.padding_right=6 \
-#                      label.font="Fira Sans:Medium:12.0" \
-#                      label.color=$WHITE \
-#                      label.width=50 \
-#                      label.align=right \
-#                      label.padding_left=4 \
-#                      label.padding_right=8 \
-#                      update_freq=5 \
-#                      script="$PLUGIN_DIR/cpu.sh" \
-#                      background.color=$BACKGROUND_1 \
-#                      background.drawing=on \
-#                      padding_left=4 \
-#                      padding_right=4
-
-## Removed: CPU Temperature (minimal setup)
-# sketchybar --add item cpu_temp right \
-#            --set cpu_temp icon.font="SF Pro:Semibold:15.0" \
-#                           icon.color=$ACCENT_SECONDARY \
-#                           icon.padding_left=8 \
-#                           icon.padding_right=6 \
-#                           label.font="Fira Sans:Medium:12.0" \
-#                           label.color=$WHITE \
-#                           label.width=50 \
-#                           label.align=right \
-#                           label.padding_left=4 \
-#                           label.padding_right=8 \
-#                           update_freq=5 \
-#                           script="$PLUGIN_DIR/cpu_temp.sh" \
-#                           background.color=$BACKGROUND_1 \
-#                           background.drawing=on \
-#                           padding_left=4 \
-#                           padding_right=4
-
 # VPN pill removed per user preference
 
 # Battery (no individual pill - will be in group)
 sketchybar --add item battery right \
            --set battery icon.font="SF Pro:Semibold:14.0" \
-                        icon.color=0xddffffff \
+                        icon.color=$LIGHT_GREY \
                         icon.padding_left=8 \
                         icon.padding_right=4 \
                         label.font="SF Pro:Medium:12.0" \
-                        label.color=0xddffffff \
+                        label.color=$LIGHT_GREY \
                         label.padding_left=0 \
                         label.padding_right=8 \
                         update_freq=120 \
@@ -175,8 +137,8 @@ sketchybar --add item battery right \
 # Group right side items in one pill
 sketchybar --add bracket status_bracket battery clock \
            --set status_bracket \
-           background.color=0x18ffffff \
-           background.border_color=0x25ffffff \
+           background.color=$SURFACE1 \
+           background.border_color=$OVERLAY0 \
            background.border_width=1 \
            background.corner_radius=14 \
            background.height=28 \
