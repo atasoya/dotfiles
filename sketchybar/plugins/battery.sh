@@ -1,51 +1,28 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-# Source colors for consistent theming
+# Quiet above 20%. At 20% or below it becomes an outlined red stamp,
+# at 10% or below a filled one, unless charging.
+
 source "$CONFIG_DIR/colors.sh"
 
-# Get battery information
-BATTERY_INFO=$(pmset -g batt | grep -Eo "[0-9]+%" | cut -d% -f1)
-POWER_SOURCE=$(pmset -g ps | head -1)
+BATT=$(pmset -g batt)
+PERCENT=$(printf '%s' "$BATT" | grep -Eo '[0-9]+%' | head -1 | tr -d '%')
+[ -z "$PERCENT" ] && { sketchybar --set "$NAME" drawing=off; exit 0; }
 
-# Check if charging
-if [[ $POWER_SOURCE == *"AC Power"* ]]; then
-    CHARGING=true
+if printf '%s' "$BATT" | grep -q 'AC Power'; then
+  PREFIX="CHG"
+  CHARGING=1
 else
-    CHARGING=false
+  PREFIX="BATT"
+  CHARGING=0
 fi
 
-# Set battery level
-BATTERY_LEVEL=$BATTERY_INFO
-
-# Determine icon and color based on battery level and charging status
-if [[ $CHARGING == true ]]; then
-    ICON="󰂄"  # Charging icon
-    COLOR=$WHITE
+if [ $CHARGING -eq 0 ] && [ "$PERCENT" -le 10 ]; then
+  STYLE=(background.drawing=on background.color=$LOVE background.border_color=$LOVE label.color=$BASE)
+elif [ $CHARGING -eq 0 ] && [ "$PERCENT" -le 20 ]; then
+  STYLE=(background.drawing=on background.color=$TRANSPARENT background.border_color=$LOVE label.color=$LOVE)
 else
-    if [[ $BATTERY_LEVEL -gt 75 ]]; then
-        ICON="󰁹"  # Full battery
-        COLOR=$WHITE
-    elif [[ $BATTERY_LEVEL -gt 50 ]]; then
-        ICON="󰁾"  # Three quarters
-        COLOR=$WHITE
-    elif [[ $BATTERY_LEVEL -gt 25 ]]; then
-        ICON="󰁼"  # Half battery
-        COLOR=$WHITE
-    elif [[ $BATTERY_LEVEL -gt 10 ]]; then
-        ICON="󰁻"  # Quarter battery
-        COLOR=$WHITE
-    else
-        ICON="󰁺"  # Empty battery
-        COLOR=$WHITE
-    fi
+  STYLE=(background.drawing=off label.color=$SUBTLE)
 fi
 
-# Update the battery item
-sketchybar --set "$NAME" icon="$ICON" \
-                        icon.color="$COLOR" \
-                        icon.font="SF Pro:Semibold:15.0" \
-                        icon.y_offset=1 \
-                        label="$BATTERY_LEVEL%" \
-                        label.color=$WHITE \
-                        label.font="Fira Sans:Medium:12.0" \
-                        label.y_offset=1
+sketchybar $SNAP --set "$NAME" drawing=on label="$PREFIX $PERCENT%" "${STYLE[@]}"

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neovim cheatsheet</title>
+<style>
+/* Layout: leader-key map on top, shortcut groups in flowing columns, setup reference below. Colours: Rosé Pine Dawn and Main. */
+:root {
+  color-scheme: light;
+  --base:#faf4ed; --surface:#fffaf3; --line:#dfdad9; --text:#464261; --dim:#6a6685;
+  --key:#286983; --keybg:#f2e9e1; --accent:#a8506a; --warnbg:#f6e6df;
+  --mono:"BlexMono Nerd Font Mono","BlexMono Nerd Font","IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"IBM Plex Sans","Avenir Next",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  color-scheme: dark;
+  --base:#191724; --surface:#1f1d2e; --line:#403d52; --text:#e0def4; --dim:#a5a1c2;
+  --key:#9ccfd8; --keybg:#26233a; --accent:#ebbcba; --warnbg:#2d2433;
+} }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:4.5rem; }
+body { margin:0; background:var(--base); color:var(--text); font:15px/1.5 var(--sans); }
+main { max-width:1320px; margin:0 auto; padding:2.5rem 1.5rem 3rem; }
+h1 { font:600 2rem/1.15 var(--mono); margin:0 0 .5rem; letter-spacing:-.02em; }
+h2 { font:600 1.05rem/1.3 var(--mono); margin:0 0 .5rem; color:var(--accent); }
+p { margin:0; max-width:65ch; text-wrap:pretty; }
+code { font-family:var(--mono); font-size:.92em; }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--key); outline-offset:2px; }
+kbd { display:inline-block; font:500 .8rem/1 var(--mono); color:var(--key); background:var(--keybg); border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:.25rem .4rem; white-space:nowrap; }
+.seq { display:inline-flex; gap:3px; }
+.or { color:var(--dim); font-size:.75rem; margin:0 .3rem; }
+.leader { margin:1.75rem 0 1.25rem; padding:1.25rem; background:var(--surface); border:1px solid var(--line); border-radius:8px; }
+.leader ul { list-style:none; margin:.9rem 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:.35rem .75rem; }
+.leader a { display:flex; align-items:center; gap:.6rem; padding:.3rem; text-decoration:none; border-radius:4px; }
+.leader a:hover { background:var(--keybg); }
+.find { position:sticky; top:0; z-index:1; background:var(--base); padding:.75rem 0; display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; }
+.find input { flex:0 1 340px; min-width:0; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--dim); border-radius:4px; padding:.45rem .7rem; }
+.find output { color:var(--dim); }
+.cards { columns:3 350px; column-gap:2rem; }
+.card { padding:1rem 0 1.25rem; border-top:1px solid var(--line); break-inside:avoid; }
+.card h2 { break-after:avoid; }
+.note { color:var(--dim); font-size:.9rem; margin-bottom:.5rem; }
+dl { margin:0; }
+dd { margin:0; }
+.row { display:grid; grid-template-columns:minmax(8.2rem,auto) 1fr; gap:.75rem; align-items:center; padding:.22rem 0; break-inside:avoid; }
+.row dt { display:flex; flex-wrap:wrap; align-items:center; gap:3px 0; max-width:13.5rem; }
+[hidden] { display:none !important; }
+.setup { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:2rem; margin-top:1.5rem; padding-top:1.5rem; border-top:1px solid var(--line); }
+.pairs { display:grid; gap:.55rem; }
+.pairs dt { font-weight:600; }
+.pairs dd { color:var(--dim); }
+.wide { grid-column:1/-1; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; min-width:600px; }
+th,td { text-align:left; padding:.4rem 1rem .4rem 0; border-bottom:1px solid var(--line); vertical-align:top; }
+thead th { color:var(--dim); font-weight:500; }
+tbody th { font-weight:600; }
+.yes { color:var(--key); } .no { color:var(--accent); font-weight:600; }
+.off { background:var(--warnbg); border:1px solid var(--line); border-radius:8px; padding:1.1rem 1.25rem; }
+.off ul { margin:0; padding-left:1.1rem; } .off li { margin:.35rem 0; }
+@media (max-width:480px) { main { padding:1.5rem 1rem; } .row { grid-template-columns:1fr; gap:.2rem; padding:.4rem 0; } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+@media print { .find { display:none; } body { font-size:11px; } main { padding:0; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Neovim cheatsheet</h1>
+<p>A kickstart.nvim setup for web, Laravel, Python and Go. Press the keys in order. Keys joined with + are held together.</p>
+</header>
+<nav class="leader" aria-label="Leader key map">
+<h2>Start with Space</h2>
+<p>Space is the leader key. Pause after pressing it and which-key lists what can follow.</p>
+<ul>
+<li><a href="#search"><span class="seq"><kbd>s</kbd></span><span>Search</span></a></li>
+<li><a href="#files"><span class="seq"><kbd>e</kbd></span><span>Explorer</span></a></li>
+<li><a href="#files"><span class="seq"><kbd>a</kbd></span><span>Pin file</span></a></li>
+<li><a href="#files"><span class="seq"><kbd>1–4</kbd></span><span>Pinned files</span></a></li>
+<li><a href="#files"><span class="seq"><kbd>b</kbd></span><span>Buffers</span></a></li>
+<li><a href="#code"><span class="seq"><kbd>f</kbd></span><span>Format</span></a></li>
+<li><a href="#code"><span class="seq"><kbd>q</kbd></span><span>Diagnostics</span></a></li>
+<li><a href="#git"><span class="seq"><kbd>g</kbd></span><span>Git</span></a></li>
+<li><a href="#term"><span class="seq"><kbd>t</kbd></span><span>Toggles</span></a></li>
+<li><a href="#term"><span class="seq"><kbd>c</kbd><kbd>c</kbd></span><span>Claude Code</span></a></li>
+<li><a href="#laravel"><span class="seq"><kbd>l</kbd></span><span>Laravel</span></a></li>
+<li><a href="#jupyter"><span class="seq"><kbd>j</kbd></span><span>Jupyter</span></a></li>
+<li><a href="#term"><span class="seq"><kbd>m</kbd><kbd>p</kbd></span><span>Markdown</span></a></li>
+<li><a href="#search"><span class="seq"><kbd>/</kbd></span><span>Find in file</span></a></li>
+<li><a href="#search"><span class="seq"><kbd>Space</kbd></span><span>Buffers list</span></a></li></ul>
+</nav>
+<div class="find" role="search">
+<label for="filter">Filter shortcuts</label>
+<input id="filter" type="search" placeholder="rename, buffer, git…" autocomplete="off">
+<output id="count" for="filter"></output>
+</div>
+<div class="cards"><section class="card" id="search"><h2>Search</h2><dl>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>f</kbd></span></dt><dd>Files</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>g</kbd></span></dt><dd>Text in the project</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>w</kbd></span></dt><dd>Word under cursor, or selection</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>/</kbd></span></dt><dd>Lines in this file</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>/</kbd></span></dt><dd>Text in open files</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>Space</kbd></span></dt><dd>Open buffers</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>.</kbd></span></dt><dd>Recent files</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>r</kbd></span></dt><dd>Resume the last search</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>d</kbd></span></dt><dd>Diagnostics</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>u</kbd></span></dt><dd>Undo history</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>k</kbd></span></dt><dd>Keymaps</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>h</kbd></span></dt><dd>Help pages</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>n</kbd></span></dt><dd>Neovim config files</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>N</kbd></span></dt><dd>Notifications</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>s</kbd><kbd>s</kbd></span></dt><dd>All pickers</dd></div></dl></section>
+<section class="card" id="files"><h2>Files, buffers, windows</h2><p class="note">Harpoon pins the few files you keep returning to.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>e</kbd></span></dt><dd>File explorer, hidden files included</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>a</kbd></span></dt><dd>Pin file to Harpoon</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+e</kbd></span></dt><dd>Harpoon menu</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>1</kbd></span><span class="or">or</span><span class="seq"><kbd>Space</kbd><kbd>4</kbd></span></dt><dd>Pinned file 1 to 4</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+Shift+p</kbd></span><span class="or">or</span><span class="seq"><kbd>Ctrl+Shift+n</kbd></span></dt><dd>Previous or next pinned file</dd></div>
+<div class="row"><dt><span class="seq"><kbd>[</kbd><kbd>b</kbd></span><span class="or">or</span><span class="seq"><kbd>]</kbd><kbd>b</kbd></span></dt><dd>Previous or next buffer</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>n</kbd><kbd>b</kbd></span></dt><dd>Next buffer</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>b</kbd><kbd>p</kbd></span></dt><dd>Pick a buffer by letter</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>b</kbd><kbd>d</kbd></span></dt><dd>Close buffer</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>b</kbd><kbd>o</kbd></span></dt><dd>Close all other buffers</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+h</kbd></span><span class="or">or</span><span class="seq"><kbd>Ctrl+j</kbd></span><span class="or">or</span><span class="seq"><kbd>Ctrl+k</kbd></span><span class="or">or</span><span class="seq"><kbd>Ctrl+l</kbd></span></dt><dd>Focus window left, down, up, right</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>;</kbd></span></dt><dd>Pick a breadcrumb</dd></div></dl></section>
+<section class="card" id="code"><h2>Code</h2><p class="note">The go-to keys work once a language server attaches.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>d</kbd></span></dt><dd>Definition</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>r</kbd></span></dt><dd>References</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>i</kbd></span></dt><dd>Implementation</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>t</kbd></span></dt><dd>Type definition</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>D</kbd></span></dt><dd>Declaration</dd></div>
+<div class="row"><dt><span class="seq"><kbd>K</kbd></span></dt><dd>Hover documentation</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>n</kbd></span></dt><dd>Rename symbol</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>r</kbd><kbd>a</kbd></span></dt><dd>Code action</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>O</kbd></span></dt><dd>Symbols in this file</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>W</kbd></span></dt><dd>Symbols in the workspace</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>t</kbd><kbd>h</kbd></span></dt><dd>Toggle inlay hints</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>f</kbd></span></dt><dd>Format file or selection</dd></div>
+<div class="row"><dt><span class="seq"><kbd>[</kbd><kbd>d</kbd></span><span class="or">or</span><span class="seq"><kbd>]</kbd><kbd>d</kbd></span></dt><dd>Previous or next diagnostic</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+w</kbd><kbd>d</kbd></span></dt><dd>Show diagnostic under cursor</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>q</kbd></span></dt><dd>List this file’s diagnostics</dd></div></dl></section>
+<section class="card" id="insert"><h2>Completion and AI</h2><p class="note">In insert mode. AI suggestions come from MiMo and only appear when you ask.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+l</kbd></span></dt><dd>Ask for an AI suggestion, or the next one</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Tab</kbd></span></dt><dd>Accept AI suggestion, or next snippet field</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+j</kbd></span></dt><dd>Accept one word of it</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Alt+a</kbd></span></dt><dd>Accept one line of it</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Alt+[</kbd></span></dt><dd>Previous suggestion</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+]</kbd></span></dt><dd>Dismiss suggestion</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+y</kbd></span></dt><dd>Accept completion menu item</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+n</kbd></span><span class="or">or</span><span class="seq"><kbd>Ctrl+p</kbd></span></dt><dd>Next or previous menu item</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+Space</kbd></span></dt><dd>Open menu, then its docs</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+k</kbd></span></dt><dd>Function signature</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+e</kbd></span></dt><dd>Close menu</dd></div></dl></section>
+<section class="card" id="edit"><h2>Editing</h2><p class="note">Surround keys start with s, then take a target such as a quote or bracket.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>s</kbd><kbd>a</kbd></span></dt><dd>Add surround: s a i w ) wraps a word</dd></div>
+<div class="row"><dt><span class="seq"><kbd>s</kbd><kbd>d</kbd></span></dt><dd>Delete surround: s d &#x27;</dd></div>
+<div class="row"><dt><span class="seq"><kbd>s</kbd><kbd>r</kbd></span></dt><dd>Replace surround: s r ) &#x27;</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>c</kbd><kbd>c</kbd></span></dt><dd>Toggle comment on line</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>c</kbd></span></dt><dd>Toggle comment on motion or selection</dd></div>
+<div class="row"><dt><span class="seq"><kbd>[</kbd><kbd>Space</kbd></span><span class="or">or</span><span class="seq"><kbd>]</kbd><kbd>Space</kbd></span></dt><dd>Add blank line above or below</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Esc</kbd></span></dt><dd>Clear search highlight</dd></div></dl></section>
+<section class="card" id="git"><h2>Git</h2><p class="note">Changed lines are marked + ~ _ in the gutter.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>g</kbd><kbd>g</kbd></span></dt><dd>LazyGit</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>g</kbd><kbd>l</kbd></span></dt><dd>Repository log</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>g</kbd><kbd>f</kbd></span></dt><dd>Log for this file</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>g</kbd><kbd>b</kbd></span></dt><dd>Blame this line</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>g</kbd><kbd>B</kbd></span></dt><dd>Open in the browser</dd></div></dl></section>
+<section class="card" id="term"><h2>Terminal and extras</h2><dl>
+<div class="row"><dt><span class="seq"><kbd>Ctrl+/</kbd></span></dt><dd>Toggle terminal</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Esc</kbd><kbd>Esc</kbd></span></dt><dd>Leave terminal mode</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>c</kbd><kbd>c</kbd></span></dt><dd>Claude Code in a right-hand split</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>t</kbd><kbd>z</kbd></span></dt><dd>Zen mode</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>t</kbd><kbd>p</kbd></span></dt><dd>Triforce coding stats</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>m</kbd><kbd>p</kbd></span></dt><dd>Markdown preview in the browser</dd></div></dl></section>
+<section class="card" id="laravel"><h2>Laravel</h2><dl>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>l</kbd></span></dt><dd>Laravel picker</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>a</kbd></span></dt><dd>Artisan</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>r</kbd></span></dt><dd>Routes</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>m</kbd></span></dt><dd>Make</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>o</kbd></span></dt><dd>Resources</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>c</kbd></span></dt><dd>Custom commands</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>t</kbd></span></dt><dd>Code actions</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>u</kbd></span></dt><dd>Artisan hub</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>l</kbd><kbd>p</kbd></span></dt><dd>Command center</dd></div>
+<div class="row"><dt><span class="seq"><kbd>g</kbd><kbd>f</kbd></span></dt><dd>Go to the view, route or config under cursor</dd></div></dl></section>
+<section class="card" id="jupyter"><h2>Jupyter</h2><p class="note">Notebooks open as Python with # %% cells. Start a kernel first.</p><dl>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>i</kbd></span></dt><dd>Start a kernel</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>r</kbd></span></dt><dd>Run cell</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>R</kbd></span></dt><dd>Run cell and move on</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>a</kbd></span></dt><dd>Run all cells</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>l</kbd></span></dt><dd>Run line</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>v</kbd></span></dt><dd>Run selection</dd></div>
+<div class="row"><dt><span class="seq"><kbd>[</kbd><kbd>j</kbd></span><span class="or">or</span><span class="seq"><kbd>]</kbd><kbd>j</kbd></span></dt><dd>Previous or next cell</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>A</kbd></span><span class="or">or</span><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>b</kbd></span></dt><dd>Add cell above or below</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>o</kbd></span><span class="or">or</span><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>h</kbd></span></dt><dd>Open or hide output</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>x</kbd></span></dt><dd>Interrupt</dd></div>
+<div class="row"><dt><span class="seq"><kbd>Space</kbd><kbd>j</kbd><kbd>I</kbd></span></dt><dd>Kernel info</dd></div></dl></section></div>
+<div class="setup">
+<section class="wide"><h2>Languages</h2><div class="scroll"><table>
+<thead>
+<tr><th scope="col">Language</th><th scope="col">Language servers</th><th scope="col">Formatter</th><th scope="col">Formats on save</th></tr></thead>
+<tbody>
+<tr><th scope="row">JavaScript, TypeScript, React</th><td>ts_ls, eslint, oxlint, tailwindcss</td><td>prettier</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">HTML, CSS</th><td>html, cssls, emmet, tailwindcss</td><td>prettier</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Svelte</th><td>svelte, emmet, tailwindcss</td><td>language server</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">PHP</th><td>intelephense</td><td>pint</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Blade</th><td>html, emmet, tailwindcss</td><td>blade-formatter</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Python</th><td>pyright, ruff</td><td>ruff, sorts imports too</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Go</th><td>gopls</td><td>goimports, gofumpt</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Rust</th><td>rust_analyzer</td><td>language server</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Lua</th><td>lua_ls</td><td>stylua</td><td class="yes">Yes</td></tr>
+<tr><th scope="row">Ruby</th><td>ruby_lsp</td><td>indent, then rubocop</td><td class="no">No</td></tr>
+<tr><th scope="row">ERB</th><td>emmet</td><td>erb-formatter</td><td class="no">No</td></tr>
+<tr><th scope="row">C, C++</th><td>clangd</td><td>language server</td><td class="no">No</td></tr></tbody></table></div>
+<p class="note" style="margin-top:.6rem">Where it says No, format by hand with Space f. ESLint and oxlint only start in projects that configure them.</p></section>
+<section><h2>What it’s built from</h2><dl class="pairs"><div><dt>Foundation</dt><dd>kickstart.nvim, with plugins managed by lazy.nvim</dd></div><div><dt>Search, explorer, start screen, terminal</dt><dd>snacks.nvim</dd></div><div><dt>Language servers and tools</dt><dd>nvim-lspconfig, installed by Mason</dd></div><div><dt>Completion and snippets</dt><dd>blink.cmp with LuaSnip</dd></div><div><dt>Formatting</dt><dd>conform.nvim</dd></div><div><dt>Syntax</dt><dd>nvim-treesitter</dd></div><div><dt>Interface</dt><dd>Rosé Pine, lualine, bufferline, dropbar, which-key</dd></div><div><dt>Indentation</dt><dd>2 spaces, 4 in PHP, or whatever the file already uses</dd></div></dl></section>
+<section><h2>Where things live</h2><dl class="pairs"><div><dt><code>init.lua</code></dt><dd>Options, core keys, language servers, formatters</dd></div><div><dt><code>lua/custom/plugins/</code></dt><dd>One file per plugin you added</dd></div><div><dt><code>lua/kickstart/plugins/</code></dt><dd>Optional kickstart modules</dd></div><div><dt><code>lua/snippets/go.lua</code></dt><dd>Go snippets</dd></div><div><dt><code>after/ftplugin/php.lua</code></dt><dd>PHP indentation</dd></div></dl></section>
+<section class="off wide"><h2>In the config, but not working</h2><ul>
+
+<li><strong>Git hunk keys</strong> (Space h …), <strong>the debugger</strong> (F5, Space b) and <strong>Markdown linting</strong> are commented out near the end of <code>init.lua</code>. which-key still shows an empty Git Hunk group.</li>
+
+<li><strong>VimTeX</strong> stops with a “does not support your version of Vim” error on Neovim 0.11.5, so LaTeX files get no VimTeX features.</li>
+</ul></section>
+</div>
+</main>
+<script>
+const input = document.getElementById('filter'), count = document.getElementById('count');
+input.addEventListener('input', () => {
+  const q = input.value.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll('.card').forEach(card => {
+    const whole = card.querySelector('h2').textContent.toLowerCase().includes(q);
+    let any = false;
+    card.querySelectorAll('.row').forEach(row => {
+      const keys = [...row.querySelectorAll('.seq')].map(s => [...s.children].map(k => k.textContent).join(' ')).join(' ');
+      const hit = whole || (keys + ' ' + row.querySelector('dd').textContent).toLowerCase().includes(q);
+      row.hidden = !hit;
+      if (hit) { any = true; n++; }
+    });
+    card.hidden = !any;
+  });
+  count.textContent = q ? (n ? n + (n === 1 ? ' shortcut' : ' shortcuts') : 'No shortcuts match. Try a shorter word.') : '';
+});
+document.querySelectorAll('.leader a').forEach(a => a.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); }));
+</script>
+</body>
+</html>

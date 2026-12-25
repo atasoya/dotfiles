@@ -12,6 +12,8 @@ after-startup-command = [
 exec-on-workspace-change = ['/bin/bash', '-c',
     'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE'
 ]
+# Windows moved between workspaces change focus; redraw the workspace slips
+on-focus-changed = ['exec-and-forget sketchybar --trigger aerospace_workspace_change']
 # Start AeroSpace at login
 start-at-login = true
 

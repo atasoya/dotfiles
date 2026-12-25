@@ -25,7 +25,7 @@
 # ==========================
 # # The config file consists of simple key-value pairs,
 # # separated by equals signs.
-font-family = Fira
+font-family = BlexMono Nerd Font Mono
 # window-padding-x = 2
 #
 # # Spacing around the equals sign does not matter.
@@ -48,7 +48,7 @@ font-family = Fira
 # # Just for example:
 # resize-overlay-duration = 4s 200ms
 
-theme = Gruvbox Dark
+theme = Rose Pine
 
 # Cursor shaders are enabled in the macOS Application Support config because
 # that is the config Ghostty generated and loads for this install.

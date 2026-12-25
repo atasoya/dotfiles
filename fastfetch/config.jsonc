@@ -1,86 +1,48 @@
+// Rosé Pine (main), matching ghostty and sketchybar/colors.sh
+//   love #eb6f92  gold #f6c177  rose #ebbcba  pine #31748f
+//   foam #9ccfd8  iris #c4a7e7  subtle #908caa  muted #6e6a86
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
     "source": "~/.config/fastfetch/ascii.txt",
-    "color": {
-      "1": "blue",
-    },
-    "padding": { "top": 1 },
+    "color": { "1": "#c4a7e7" },
+    "padding": { "top": 1, "right": 3 }
   },
-      "display": {
-        "separator": " -> "
+  "display": {
+    "separator": " ",
+    "color": { "output": "#e0def4", "separator": "#6e6a86" },
+    "key": { "width": 13 },
+    "size": { "binaryPrefix": "jedec", "ndigits": 1 },
+    "percent": {
+      "type": ["num", "num-color"],
+      "color": { "green": "#9ccfd8", "yellow": "#f6c177", "red": "#eb6f92" }
     },
-    "modules": [
-        "title",
-        "separator",
-        {
-            "type": "os",
-            "key": " OS",
-            "keyColor": "yellow",
-            "format": "{2}"
-        },
-        {
-            "type": "kernel",
-            "key": "├",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "packages",
-            "key": "├󰏖",
-            "keyColor": "yellow"
-        },
-        {
-            "type": "shell",
-            "key": "└",
-            "keyColor": "yellow"
-        },
-        "break",
+    "bar": { "width": 10 }
+  },
+  "modules": [
+    { "type": "title", "color": { "user": "#ebbcba", "at": "#6e6a86", "host": "#c4a7e7" } },
+    { "type": "custom", "format": "{#38;2;110;106;134}──────────────────────────────" },
 
-        {
-            "type": "wm",
-            "key": " DE/WM",
-            "keyColor": "blue"
-        },
-        
-        {
-            "type": "terminal",
-            "key": "├",
-            "keyColor": "blue"
-        },
-        "break",
-        {
-            "type": "host",
-            "key": "󰌢 PC",
-            "keyColor": "green"
-        },
-        {
-            "type": "cpu",
-            "key": "├󰻠",
-            "keyColor": "green"
-        },
-        {
-            "type": "gpu",
-            "key": "├󰍛",
-            "keyColor": "green"
-        },
-        {
-            "type": "memory",
-            "key": "├󰑭",
-            "keyColor": "green"
-        },
-        {
-            "type": "uptime",
-            "key": "└󰅐",
-            "keyColor": "green"
-        },
+    { "type": "os", "key": "  os", "keyColor": "#f6c177", "format": "{name} {version} {codename}" },
+    { "type": "kernel", "key": "├ kernel", "keyColor": "#f6c177" },
+    { "type": "packages", "key": "├ pkgs", "keyColor": "#f6c177" },
+    { "type": "shell", "key": "└ shell", "keyColor": "#f6c177" },
+    "break",
 
-        "break",
-        {
-            "type": "sound",
-            "key": " SOUND",
-            "keyColor": "cyan"
-        },
-        "break",
-        "colors"
-    ]
+    { "type": "terminal", "key": "  term", "keyColor": "#9ccfd8" },
+    { "type": "terminalfont", "key": "├ font", "keyColor": "#9ccfd8" },
+    { "type": "display", "key": "└ display", "keyColor": "#9ccfd8", "format": "{width}x{height} @ {refresh-rate} Hz" },
+    "break",
+
+    { "type": "host", "key": "󰌢  host", "keyColor": "#ebbcba" },
+    { "type": "cpu", "key": "├ cpu", "keyColor": "#ebbcba", "temp": true },
+    { "type": "gpu", "key": "├ gpu", "keyColor": "#ebbcba", "format": "{name} ({core-count} cores)" },
+    { "type": "memory", "key": "├ memory", "keyColor": "#ebbcba" },
+    { "type": "disk", "key": "├ disk", "keyColor": "#ebbcba", "folders": "/System/Volumes/Data", "format": "{size-used} / {size-total} ({size-percentage})" },
+    { "type": "battery", "key": "├ battery", "keyColor": "#ebbcba", "format": "{capacity} · {status}" },
+    { "type": "uptime", "key": "└ uptime", "keyColor": "#ebbcba" },
+    "break",
+
+    { "type": "colors", "symbol": "circle" }
+  ]
 }

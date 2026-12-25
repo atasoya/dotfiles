@@ -205,7 +205,7 @@ function __icon_map() {
         icon_result=":gear:"
         ;;
    "GitHub Desktop")
-        icon_result=":git_hub:"
+        icon_result=":github:"
         ;;
    "Ghostty")
         icon_result=":terminal:"
@@ -402,6 +402,9 @@ function __icon_map() {
    "1Password")
         icon_result=":one_password:"
         ;;
+   "Claude")
+        icon_result=":claude:"
+        ;;
    "ChatGPT")
         icon_result=":openai:"
         ;;
@@ -427,7 +430,7 @@ function __icon_map() {
         icon_result=":parsec:"
         ;;
    "Preview" | "预览" | "Skim" | "zathura" | "Aperçu")
-        icon_result=":pdf:"
+        icon_result=":preview:"
         ;;
    "PDF Expert")
         icon_result=":pdf_expert:"
@@ -629,6 +632,15 @@ function __icon_map() {
         ;;
    "zoom.us")
         icon_result=":zoom:"
+        ;;
+   "YouTube")
+        icon_result=":youtube:"
+        ;;
+   "YouTube Music")
+        icon_result=":youtube_music:"
+        ;;
+   "Coolify") # no Coolify glyph in the font
+        icon_result=":cloud:"
         ;;
    "Zotero")
         icon_result=":zotero:"

@@ -6,9 +6,10 @@ This guide recreates the macOS desktop and terminal setup from
 
 **What you get:** AeroSpace tiling window manager, a SketchyBar top bar,
 JankyBorders window borders, the Ghostty terminal with cursor shaders, the fish
-shell with a Starship prompt, fastfetch, Zellij, and a Neovim config based on
-kickstart (LSPs, Harpoon, LazyGit, Jupyter notebooks). Everything uses the
-Gruvbox theme.
+shell with a Starship prompt, fastfetch, tmux, and a Neovim config based on
+kickstart (LSPs, snacks.nvim picker/explorer, Harpoon, LazyGit, Jupyter
+notebooks). SketchyBar, Neovim, tmux and Ghostty share the Card Catalogue
+palette (see `sketchybar/DESIGN.md`).
 
 ---
 
@@ -52,8 +53,8 @@ eval "$(/opt/homebrew/bin/brew shellenv)"
 brew tap nikitabobko/tap
 brew tap FelixKratz/formulae
 
-brew install --cask aerospace ghostty font-hack-nerd-font font-jetbrains-mono-nerd-font font-fira-sans font-sf-pro
-brew install sketchybar borders fish starship fastfetch zellij neovim \
+brew install --cask aerospace ghostty font-hack-nerd-font font-jetbrains-mono-nerd-font font-blex-mono-nerd-font font-fira-sans font-sf-pro
+brew install sketchybar borders fish starship fastfetch tmux neovim \
              git lazygit ripgrep fd node tree-sitter-cli btop gh imagemagick
 ```
 
@@ -68,7 +69,6 @@ curl -L https://github.com/kvndrsslr/sketchybar-app-font/releases/latest/downloa
 
 | Tool | Used by | Install |
 |---|---|---|
-| chess-tui | Neovim `<leader>che` | `brew tap thomas-mauran/tap && brew install chess-tui` |
 | whisper.cpp + ffmpeg | fish `transcribe` function | `brew install whisper.cpp ffmpeg`, then download `ggml-medium.bin` to `~/.local/share/whisper/` |
 | mise | runtime/version manager (used in `config.fish`) | `curl https://mise.run \| sh` |
 | go, rust, zig, uv | language toolchains | `brew install go rust zig uv` |
@@ -88,7 +88,7 @@ git clone https://github.com/atasoya/dotfiles.git ~/dotfiles
 
 BACKUP=~/.config-backup-$(date +%Y%m%d-%H%M%S)
 mkdir -p "$BACKUP"
-for d in aerospace btop fastfetch fish ghostty nvim sketchybar zellij starship.toml; do
+for d in aerospace btop fastfetch fish ghostty nvim sketchybar tmux starship.toml; do
   [ -e ~/.config/$d ] && mv ~/.config/$d "$BACKUP"/
 done
 echo "Backup is in $BACKUP"
@@ -105,7 +105,7 @@ Symlinks let `git pull` in `~/dotfiles` update the setup later.
 
 ```bash
 mkdir -p ~/.config
-for d in aerospace btop fastfetch fish ghostty nvim sketchybar zellij starship.toml; do
+for d in aerospace btop fastfetch fish ghostty nvim sketchybar tmux starship.toml; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 ```
@@ -124,8 +124,8 @@ switches on the cursor shaders, and it needs **absolute paths**:
 GCONF="$HOME/Library/Application Support/com.mitchellh.ghostty/config"
 mkdir -p "$(dirname "$GCONF")"
 cat > "$GCONF" <<EOF
-font-family = Fira
-theme = Gruvbox Dark
+font-family = BlexMono Nerd Font Mono
+theme = Rose Pine
 custom-shader = $HOME/.config/ghostty/shaders/cursor_warp.glsl
 custom-shader = $HOME/.config/ghostty/shaders/ripple_cursor.glsl
 custom-shader = $HOME/.config/ghostty/shaders/cursor_tail.glsl
@@ -134,7 +134,7 @@ EOF
 ```
 
 **Verify:** run `ghostty +show-config | grep -E "theme|shader"` (or open
-Ghostty, which should show the Gruvbox colors and an animated cursor trail).
+Ghostty, which should show the oak-and-manila Card Catalogue colors and an animated cursor trail).
 
 ---
 
@@ -209,11 +209,12 @@ nvim   # then run :UpdateRemotePlugins and :checkhealth, and quit
 Language servers whose toolchain is missing (Go, Rust, Ruby) can fail to
 install. That's fine if the user doesn't use those languages.
 
-**Key bindings worth knowing** (leader = Space): `<leader>gg` LazyGit,
+**Key bindings worth knowing** (leader = Space): `<leader>sf` / `<leader>sg`
+find files / grep, `<leader>e` explorer, `<leader>gg` LazyGit,
 `<leader>a` / `Ctrl+E` Harpoon add / menu, `<leader>1-4` Harpoon files,
 `<leader>mp` Markdown preview, `<leader>j…` Jupyter commands.
 
-**Verify:** `nvim` opens the NEOVIM dashboard with the Gruvbox theme, and
+**Verify:** `nvim` opens the index-card dashboard in the Card Catalogue colors, and
 `:checkhealth` has no errors in the `lazy` and `provider.python` sections.
 
 ---
@@ -265,8 +266,10 @@ yellow, and focused windows have a light border.
 
 ## Step 8: Small extras
 
-- **Zellij:** already linked. Its default shell is `fish`, theme
-  `gruvbox-dark`. Start it with `zellij`. `Ctrl+G` locks/unlocks keybinds.
+- **tmux:** already linked (`~/.config/tmux/tmux.conf`, read automatically).
+  Its default shell is `fish`, colors are Card Catalogue. Start it with `tmux`.
+  Prefix is `Ctrl+b`. `Ctrl+g` locks/unlocks keys, `Ctrl+p/t/h/n/s/o` open the
+  pane/tab/move/resize/scroll/session modes. Reload with `prefix r`.
 - **btop:** already linked. Start it with `btop`.
 - **gh:** `gh auth login` with the user's own account.
 - **opencode (optional):** the repo config uses the `oh-my-openagent` plugin

@@ -1,0 +1,1 @@
+require('catalogue').load()

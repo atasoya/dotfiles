@@ -1,0 +1,15 @@
+default = "claude-code"
+mode = "balanced"
+voice = "peer"
+volume = "normal"
+
+[providers]
+  [providers.mimo]
+    api_key_env = "MIMO_API_KEY"
+    base_url = "https://token-plan-sgp.xiaomimimo.com/anthropic"
+    review_model = "mimo-v2.6-flash"
+    triage_model = "mimo-v2.6-pro"
+  [providers.claude-code]
+   via = "claude-code"
+   triage_model = "haiku"
+   review_model = "sonnet"

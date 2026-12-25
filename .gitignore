@@ -30,3 +30,17 @@ id_ed25519*
 
 # MISC
 .omo/
+
+# Machine-local state, server lists and caches (this repo is public)
+.DS_Store
+/stripe/
+/sshoba/
+/shhoba/
+/intelephense/
+/psysh/
+/herdr/*
+!/herdr/config.toml
+/fish/fish_variables
+/sketchybar/.impeccable/
+/laravel-cli/laravel-cli-receipt.json
+/fish/functions/connect.fish

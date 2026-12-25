@@ -105,7 +105,10 @@ vim.g.have_nerd_font = true
 vim.o.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
+vim.o.relativenumber = true
+
+-- Every floating window (hover, signature, diagnostics) gets the same brass frame
+vim.o.winborder = 'rounded'
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -355,120 +358,11 @@ require('lazy').setup({
       spec = {
         { '<leader>s', group = '[S]earch' },
         { '<leader>t', group = '[T]oggle' },
+        { '<leader>g', group = '[G]it' },
+        { '<leader>b', group = '[B]uffer' },
         { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
       },
     },
-  },
-
-  -- NOTE: Plugins can specify dependencies.
-  --
-  -- The dependencies are proper plugin specifications as well - anything
-  -- you do for a plugin at the top level, you can do for a dependency.
-  --
-  -- Use the `dependencies` key to specify the dependencies of a particular plugin
-
-  { -- Fuzzy Finder (files, lsp, etc)
-    'nvim-telescope/telescope.nvim',
-    event = 'VeryLazy',
-    dependencies = {
-      'nvim-lua/plenary.nvim',
-      { -- If encountering errors, see telescope-fzf-native README for installation instructions
-        'nvim-telescope/telescope-fzf-native.nvim',
-
-        -- `build` is used to run some command when the plugin is installed/updated.
-        -- This is only run then, not every time Neovim starts up.
-        build = 'make',
-
-        -- `cond` is a condition used to determine whether this plugin should be
-        -- installed and loaded.
-        cond = function()
-          return vim.fn.executable 'make' == 1
-        end,
-      },
-      { 'nvim-telescope/telescope-ui-select.nvim' },
-
-      -- Useful for getting pretty icons, but requires a Nerd Font.
-      { 'nvim-tree/nvim-web-devicons', enabled = vim.g.have_nerd_font },
-    },
-    config = function()
-      -- Telescope is a fuzzy finder that comes with a lot of different things that
-      -- it can fuzzy find! It's more than just a "file finder", it can search
-      -- many different aspects of Neovim, your workspace, LSP, and more!
-      --
-      -- The easiest way to use Telescope, is to start by doing something like:
-      --  :Telescope help_tags
-      --
-      -- After running this command, a window will open up and you're able to
-      -- type in the prompt window. You'll see a list of `help_tags` options and
-      -- a corresponding preview of the help.
-      --
-      -- Two important keymaps to use while in Telescope are:
-      --  - Insert mode: <c-/>
-      --  - Normal mode: ?
-      --
-      -- This opens a window that shows you all of the keymaps for the current
-      -- Telescope picker. This is really useful to discover what Telescope can
-      -- do as well as how to actually do it!
-
-      -- [[ Configure Telescope ]]
-      -- See `:help telescope` and `:help telescope.setup()`
-      require('telescope').setup {
-        -- You can put your default mappings / updates / etc. in here
-        --  All the info you're looking for is in `:help telescope.setup()`
-        --
-        -- defaults = {
-        --   mappings = {
-        --     i = { ['<c-enter>'] = 'to_fuzzy_refine' },
-        --   },
-        -- },
-        -- pickers = {}
-        extensions = {
-          ['ui-select'] = {
-            require('telescope.themes').get_dropdown(),
-          },
-        },
-      }
-
-      -- Enable Telescope extensions if they are installed
-      pcall(require('telescope').load_extension, 'fzf')
-      pcall(require('telescope').load_extension, 'ui-select')
-
-      -- See `:help telescope.builtin`
-      local builtin = require 'telescope.builtin'
-      vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
-      vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-      vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-      vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
-      vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
-      vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
-      vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
-      vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
-      vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
-
-      -- Slightly advanced example of overriding default behavior and theme
-      vim.keymap.set('n', '<leader>/', function()
-        -- You can pass additional configuration to Telescope to change the theme, layout, etc.
-        builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-          winblend = 10,
-          previewer = false,
-        })
-      end, { desc = '[/] Fuzzily search in current buffer' })
-
-      -- It's also possible to pass additional configuration options.
-      --  See `:help telescope.builtin.live_grep()` for information about particular keys
-      vim.keymap.set('n', '<leader>s/', function()
-        builtin.live_grep {
-          grep_open_files = true,
-          prompt_title = 'Live Grep in Open Files',
-        }
-      end, { desc = '[S]earch [/] in Open Files' })
-
-      -- Shortcut for searching your Neovim configuration files
-      vim.keymap.set('n', '<leader>sn', function()
-        builtin.find_files { cwd = vim.fn.stdpath 'config' }
-      end, { desc = '[S]earch [N]eovim files' })
-    end,
   },
 
   -- LSP Plugins
@@ -496,7 +390,7 @@ require('lazy').setup({
       'WhoIsSethDaniel/mason-tool-installer.nvim',
 
       -- Useful status updates for LSP.
-      { 'j-hui/fidget.nvim', opts = {} },
+      { 'j-hui/fidget.nvim', opts = { notification = { window = { winblend = 0 } } } },
 
       -- Allows extra capabilities provided by blink.cmp
       'saghen/blink.cmp',
@@ -553,16 +447,16 @@ require('lazy').setup({
           map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
 
           -- Find references for the word under your cursor.
-          map('grr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
+          map('grr', function() Snacks.picker.lsp_references() end, '[G]oto [R]eferences')
 
           -- Jump to the implementation of the word under your cursor.
           --  Useful when your language has ways of declaring types without an actual implementation.
-          map('gri', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
+          map('gri', function() Snacks.picker.lsp_implementations() end, '[G]oto [I]mplementation')
 
           -- Jump to the definition of the word under your cursor.
           --  This is where a variable was first declared, or where a function is defined, etc.
           --  To jump back, press <C-t>.
-          map('grd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
+          map('grd', function() Snacks.picker.lsp_definitions() end, '[G]oto [D]efinition')
 
           -- WARN: This is not Goto Definition, this is Goto Declaration.
           --  For example, in C this would take you to the header.
@@ -570,16 +464,16 @@ require('lazy').setup({
 
           -- Fuzzy find all the symbols in your current document.
           --  Symbols are things like variables, functions, types, etc.
-          map('gO', require('telescope.builtin').lsp_document_symbols, 'Open Document Symbols')
+          map('gO', function() Snacks.picker.lsp_symbols() end, 'Open Document Symbols')
 
           -- Fuzzy find all the symbols in your current workspace.
           --  Similar to document symbols, except searches over your entire project.
-          map('gW', require('telescope.builtin').lsp_dynamic_workspace_symbols, 'Open Workspace Symbols')
+          map('gW', function() Snacks.picker.lsp_workspace_symbols() end, 'Open Workspace Symbols')
 
           -- Jump to the type of the word under your cursor.
           --  Useful when you're not sure what type a variable is and you want to see
           --  the definition of its *type*, not where it was *defined*.
-          map('grt', require('telescope.builtin').lsp_type_definitions, '[G]oto [T]ype Definition')
+          map('grt', function() Snacks.picker.lsp_type_definitions() end, '[G]oto [T]ype Definition')
 
           -- This function resolves a difference between neovim nightly (version 0.11) and stable (version 0.10)
           ---@param client vim.lsp.Client
@@ -672,6 +566,12 @@ require('lazy').setup({
 
       vim.lsp.config['tailwindcss'] = {
         capabilities = capabilities,
+        settings = {
+          tailwindCSS = {
+            -- Complete classes inside these helpers too, not just className="..."
+            classFunctions = { 'cn', 'clsx', 'cva', 'cx', 'tv', 'twMerge', 'twJoin' },
+          },
+        },
       }
 
       vim.lsp.enable 'tailwindcss'
@@ -690,10 +590,69 @@ require('lazy').setup({
       local servers = {
         svelte = {},
         clangd = {},
-        gopls = {},
-        pyright = {},
+        gopls = {
+          settings = {
+            gopls = {
+              staticcheck = true,
+              gofumpt = true,
+              analyses = { unusedparams = true, unusedwrite = true, nilness = true },
+              -- Shown only when toggled on with <leader>th
+              hints = {
+                assignVariableTypes = true,
+                compositeLiteralFields = true,
+                constantValues = true,
+                parameterNames = true,
+                rangeVariableTypes = true,
+              },
+            },
+          },
+        },
+        pyright = { -- Types and navigation; ruff does linting, imports and formatting
+          before_init = function(_, config)
+            -- Use the activated venv, else the project's own .venv/venv. Otherwise pyright
+            -- picks up the first python on PATH and can't resolve project packages.
+            local venvs = { vim.env.VIRTUAL_ENV or false }
+            if config.root_dir then
+              vim.list_extend(venvs, { config.root_dir .. '/.venv', config.root_dir .. '/venv' })
+            end
+            for _, venv in ipairs(venvs) do
+              if venv and vim.fn.executable(venv .. '/bin/python') == 1 then
+                config.settings.python.pythonPath = venv .. '/bin/python'
+                return
+              end
+            end
+          end,
+          settings = { pyright = { disableOrganizeImports = true } },
+        },
+        ruff = {
+          on_attach = function(client)
+            client.server_capabilities.hoverProvider = false -- pyright's hover is better
+          end,
+        },
+        html = { filetypes = { 'html', 'blade' }, init_options = { provideFormatter = false } },
+        cssls = {
+          init_options = { provideFormatter = false }, -- prettier formats
+          settings = {
+            -- Tailwind's @theme/@apply/@utility are not standard CSS
+            css = { lint = { unknownAtRules = 'ignore' } },
+            scss = { lint = { unknownAtRules = 'ignore' } },
+            less = { lint = { unknownAtRules = 'ignore' } },
+          },
+        },
+        emmet_language_server = { -- `div.flex>p` expansion
+          filetypes = { 'html', 'blade', 'css', 'scss', 'javascriptreact', 'typescriptreact', 'svelte', 'eruby' },
+        },
+        eslint = { settings = { format = false } }, -- only starts where an ESLint config exists
+        oxlint = { workspace_required = true }, -- likewise for oxlint (Vite's React template uses it)
         rust_analyzer = {},
         ruby_lsp = {}, -- Ruby LSP with built-in Rubocop support
+        intelephense = { -- PHP / Laravel
+          settings = {
+            intelephense = {
+              files = { maxSize = 5000000 }, -- Laravel's vendor has large files
+            },
+          },
+        },
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -720,6 +679,15 @@ require('lazy').setup({
               completion = {
                 callSnippet = 'Replace',
               },
+              -- Don't index agent worktrees (full repo copies) or JS deps; in big
+              -- repos (e.g. echosix) they made lua_ls hang and disconnect.
+              workspace = {
+                ignoreDir = { '.claude', '.git', 'node_modules' },
+                checkThirdParty = false,
+              },
+              -- Only diagnose open buffers; re-diagnosing all ~1.2k workspace
+              -- files on every save froze nvim in echosix.
+              diagnostics = { workspaceDelay = -1 },
               -- You can toggle below to ignore Lua_LS's noisy `missing-fields` warnings
               -- diagnostics = { disable = { 'missing-fields' } },
             },
@@ -745,24 +713,26 @@ require('lazy').setup({
         'stylua', -- Used to format Lua code
         'rubocop', -- Ruby linter and formatter
         'erb-formatter', -- ERB formatter
+        'pint', -- PHP formatter (a project's vendor/bin/pint wins when present)
+        'blade-formatter', -- Blade formatter
+        'goimports', -- Go: add/remove imports
+        'gofumpt', -- Go: stricter gofmt
+        'prettierd', -- JS/TS/CSS/HTML (a project's own prettier version and config win)
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+      -- mason-lspconfig v2 removed `handlers`, so per-server settings must be
+      -- registered with Neovim 0.11's vim.lsp.config; it then auto-enables them.
+      vim.lsp.config('*', { capabilities = capabilities })
+      for server_name, server in pairs(servers) do
+        vim.lsp.config(server_name, server)
+      end
 
       require('mason-lspconfig').setup {
         ensure_installed = {
           'tailwindcss',
         }, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
         automatic_installation = false,
-        handlers = {
-          function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
       }
     end,
   },
@@ -793,7 +763,8 @@ require('lazy').setup({
           return nil
         else
           return {
-            timeout_ms = 500,
+            -- pint and blade-formatter boot PHP/Node and can take over 500ms cold
+            timeout_ms = 3000,
             lsp_format = 'fallback',
           }
         end
@@ -801,15 +772,23 @@ require('lazy').setup({
       formatters_by_ft = {
         lua = { 'stylua' },
         -- Conform can also run multiple formatters sequentially
-        -- python = { "isort", "black" },
+        python = { 'ruff_organize_imports', 'ruff_format' },
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
         javascript = { 'prettierd', 'prettier', stop_after_first = true },
+        javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+        typescript = { 'prettierd', 'prettier', stop_after_first = true },
+        typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
+        css = { 'prettierd', 'prettier', stop_after_first = true },
+        scss = { 'prettierd', 'prettier', stop_after_first = true },
+        html = { 'prettierd', 'prettier', stop_after_first = true },
         json = { 'prettierd', 'prettier', stop_after_first = true },
         jsonc = { 'prettierd', 'prettier', stop_after_first = true },
-        go = { 'gofmt' },
+        go = { 'goimports', 'gofumpt' },
         ruby = { 'indent_ruby', 'rubocop' }, -- Indent first, then rubocop for style
         eruby = { 'erb_format' },
+        php = { 'pint' },
+        blade = { 'blade-formatter' },
       },
       formatters = {
         indent_ruby = {
@@ -904,6 +883,19 @@ require('lazy').setup({
         -- See :h blink-cmp-config-keymap for defining your own keymap
         preset = 'default',
 
+        -- <Tab>: accept minuet AI ghost text if shown, else snippet jump, else plain tab
+        ['<Tab>'] = {
+          function()
+            local ok, vt = pcall(require, 'minuet.virtualtext')
+            if ok and vt.action.is_visible() then
+              vt.action.accept()
+              return true
+            end
+          end,
+          'snippet_forward',
+          'fallback',
+        },
+
         -- For more advanced Luasnip keymaps (e.g. selecting choice nodes, expansion) see:
         --    https://github.com/L3MON4D3/LuaSnip?tab=readme-ov-file#keymaps
       },
@@ -922,8 +914,14 @@ require('lazy').setup({
 
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
+        -- laravel.nvim loads on these filetypes; blink is lazy, so register its source here
+        per_filetype = {
+          php = { inherit_defaults = true, 'laravel' },
+          blade = { inherit_defaults = true, 'laravel' },
+        },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
+          laravel = { name = 'Laravel', module = 'laravel.extensions.completion.blink', score_offset = 95 },
         },
       },
 
@@ -943,22 +941,13 @@ require('lazy').setup({
     },
   },
 
-  {
-    'ellisonleao/gruvbox.nvim',
+  { -- Rosé Pine (main), shared with Ghostty, tmux and SketchyBar
+    'rose-pine/neovim',
+    name = 'rose-pine',
     priority = 1000,
-
     config = function()
-      require('gruvbox').setup {
-        italic = {
-          strings = false,
-          comments = false,
-          operators = false,
-          folds = false,
-        },
-      }
-
-      vim.o.background = 'dark'
-      vim.cmd.colorscheme 'gruvbox'
+      require('rose-pine').setup { variant = 'main' }
+      vim.cmd.colorscheme 'rose-pine'
     end,
   },
 
@@ -999,11 +988,25 @@ require('lazy').setup({
         'bash',
         'c',
         'diff',
+        'go',
+        'gomod',
+        'gosum',
+        'gowork',
+        'python',
+        'javascript', -- also covers JSX
+        'typescript',
+        'tsx',
+        'css',
         'html',
         'lua',
         'luadoc',
         'markdown',
         'markdown_inline',
+        'php',
+        'php_only', -- used by blade's PHP injections
+        'phpdoc',
+        'blade',
+        'json', -- laravel.nvim reads composer.json with it
         'query',
         'vim',
         'vimdoc',
@@ -1037,10 +1040,8 @@ require('lazy').setup({
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
   -- require 'kickstart.plugins.debug',
-  require 'kickstart.plugins.indent_line',
   -- require 'kickstart.plugins.lint',
   require 'kickstart.plugins.autopairs',
-  require 'kickstart.plugins.neo-tree',
   -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
 
   -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
@@ -1050,11 +1051,12 @@ require('lazy').setup({
   { import = 'custom.plugins' },
   --
   -- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
-  -- Or use telescope!
+  -- Or use the picker!
   -- In normal mode type `<space>sh` then write `lazy.nvim-plugin`
-  -- you can continue same window with `<space>sr` which resumes last telescope search
+  -- you can continue same window with `<space>sr` which resumes the last search
 }, {
   ui = {
+    border = 'rounded',
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
     icons = vim.g.have_nerd_font and {} or {

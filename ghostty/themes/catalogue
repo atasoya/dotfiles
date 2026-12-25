@@ -1,0 +1,24 @@
+# Card Catalogue: oak ground, manila text, brass, lamp green, stamp violet, margin red.
+# Same inks as nvim/lua/catalogue and sketchybar/colors.sh.
+background = #2b211b
+foreground = #e9dcc0
+cursor-color = #f3e8cf
+cursor-text = #2b211b
+selection-background = #4b3c30
+selection-foreground = #f3e8cf
+palette = 0=#2b211b
+palette = 1=#e8705b
+palette = 2=#9fae7a
+palette = 3=#d6b47c
+palette = 4=#b3a3e6
+palette = 5=#d08a5c
+palette = 6=#9fae7a
+palette = 7=#d8c9a8
+palette = 8=#5a4a3c
+palette = 9=#e8705b
+palette = 10=#9fae7a
+palette = 11=#d6b47c
+palette = 12=#b3a3e6
+palette = 13=#d08a5c
+palette = 14=#9fae7a
+palette = 15=#f3e8cf

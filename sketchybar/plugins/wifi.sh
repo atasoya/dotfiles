@@ -1,15 +1,10 @@
-#!/usr/bin/env bash
+#!/bin/bash
 
-# Check if wifi interface is active
-WIFI_STATUS=$(ifconfig en0 2>/dev/null | grep "status:" | awk '{print $2}')
+# macOS redacts the SSID without location access, so this reports link state.
+source "$CONFIG_DIR/colors.sh"
 
-if [[ "$WIFI_STATUS" == "active" ]]; then
-    ICON="󰤨"
-    LABEL="Connected"
+if ipconfig getifaddr en0 >/dev/null 2>&1; then
+  sketchybar --set "$NAME" label="WIFI" label.color=$SUBTLE slider.percentage=100
 else
-    ICON="󰤭"
-    LABEL="Disconnected"
+  sketchybar --set "$NAME" label="NO WIFI" label.color=$LOVE slider.percentage=0
 fi
-
-# Update the WiFi item
-sketchybar --set "$NAME" icon="$ICON" label="$LABEL"
